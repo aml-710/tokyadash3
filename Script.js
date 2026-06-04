@@ -15,14 +15,11 @@ function addToCart(name, price) {
   } else {
     cart.push({ name, price, qty: 1, subtotal: price });
   }
-
   total += price;
   itemCount++;
-
   document.getElementById('cartCount').textContent = itemCount;
   document.getElementById('cartTotal').textContent = `= ${total.toLocaleString('ru')} тг.`;
   document.getElementById('cartBar').classList.add('visible');
-
   showToast(`✅ ${name} добавлен в корзину`);
 }
 
@@ -30,10 +27,8 @@ function addToCart(name, price) {
 function openModal() {
   const overlay = document.getElementById('modalOverlay');
   overlay.classList.add('open');
-
   const cartEl = document.getElementById('modalCart');
   const totalEl = document.getElementById('modalTotalText');
-
   if (cart.length === 0) {
     cartEl.innerHTML = '<div class="modal-cart-empty">Корзина пуста. Добавьте товары из меню!</div>';
     totalEl.textContent = '';
@@ -46,7 +41,6 @@ function openModal() {
     ).join('');
     totalEl.textContent = `Итого: ${total.toLocaleString('ru')} тг.`;
   }
-
   const message = buildOrderMessage();
   const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
   document.getElementById('waLink').href = waUrl;
@@ -58,22 +52,16 @@ function closeModal() {
 }
 
 function closeModalOutside(e) {
-  if (e.target === document.getElementById('modalOverlay')) {
-    closeModal();
-  }
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
 }
 
 function buildOrderMessage() {
-  if (cart.length === 0) {
-    return 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣';
-  }
-  let msg = 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣\n\n';
-  msg += '📋 Мой заказ:\n';
+  if (cart.length === 0) return 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣';
+  let msg = 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣\n\n📋 Мой заказ:\n';
   cart.forEach(item => {
     msg += `• ${item.name} × ${item.qty} = ${item.subtotal.toLocaleString('ru')} тг.\n`;
   });
-  msg += `\n💰 Итого: ${total.toLocaleString('ru')} тг.`;
-  msg += '\n\nПожалуйста, уточните детали доставки!';
+  msg += `\n💰 Итого: ${total.toLocaleString('ru')} тг.\n\nПожалуйста, уточните детали доставки!`;
   return msg;
 }
 
@@ -87,26 +75,10 @@ function showToast(msg) {
 
 // ── PROMO SLIDER ──
 const promos = [
-  {
-    title: 'Сделайте заказ на 4000 тг. и получите скидку 10%!',
-    desc: 'Скидка распространяется на все меню и действует с 11:00 до 13:00 каждый день.',
-    badge: '-10%',
-    img: 'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=500&q=80'
-  },
-  {
-    title: 'Первый заказ — бесплатная доставка!',
-    desc: 'Оформите первый заказ и получите бесплатную доставку по всему Павлодару.',
-    badge: '0 тг.',
-    img: 'https://images.unsplash.com/photo-1562802378-063ec186a863?w=500&q=80'
-  },
-  {
-    title: 'Сет дня со скидкой 20%!',
-    desc: 'Каждый день новый сет по специальной цене. Успейте заказать!',
-    badge: '-20%',
-    img: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&q=80'
-  }
+  { title: 'Сделайте заказ на 4000 тг. и получите скидку 10%!', desc: 'Скидка распространяется на все меню и действует с 11:00 до 13:00 каждый день.', badge: '-10%', img: 'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=500&q=80' },
+  { title: 'Первый заказ — бесплатная доставка!', desc: 'Оформите первый заказ и получите бесплатную доставку по всему Павлодару.', badge: '0 тг.', img: 'https://images.unsplash.com/photo-1562802378-063ec186a863?w=500&q=80' },
+  { title: 'Сет дня со скидкой 20%!', desc: 'Каждый день новый сет по специальной цене. Успейте заказать!', badge: '-20%', img: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&q=80' }
 ];
-
 let promoIdx = 0;
 
 function updatePromo() {
@@ -116,17 +88,8 @@ function updatePromo() {
   document.getElementById('promoBadge').textContent = p.badge;
   document.getElementById('promoImg').src = p.img;
 }
-
-function nextSlide() {
-  promoIdx = (promoIdx + 1) % promos.length;
-  updatePromo();
-}
-
-function prevSlide() {
-  promoIdx = (promoIdx - 1 + promos.length) % promos.length;
-  updatePromo();
-}
-
+function nextSlide() { promoIdx = (promoIdx + 1) % promos.length; updatePromo(); }
+function prevSlide() { promoIdx = (promoIdx - 1 + promos.length) % promos.length; updatePromo(); }
 setInterval(nextSlide, 5000);
 
 // ── SMOOTH SCROLL ──
@@ -135,10 +98,10 @@ function smoothScroll(selector) {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
-// ── ALL DOM-DEPENDENT CODE RUNS AFTER PAGE LOADS ──
-document.addEventListener('DOMContentLoaded', () => {
+// ── INIT (запускается когда страница полностью загружена) ──
+window.addEventListener('load', function () {
 
-  // Smooth scroll for nav links
+  // Smooth scroll для ссылок навигации
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
@@ -147,29 +110,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ── SCROLL REVEAL ──
-  const reveals = document.querySelectorAll('.reveal');
-
-  // Fallback: if IntersectionObserver not supported, show all immediately
-  if (!('IntersectionObserver' in window)) {
-    reveals.forEach(el => el.classList.add('visible'));
-    return;
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 60);
-        observer.unobserve(entry.target); // stop watching after reveal
-      }
-    });
-  }, { threshold: 0.08 });
-
-  reveals.forEach(el => observer.observe(el));
-
-  // ── KEYBOARD CLOSE MODAL ──
+  // Закрытие модала по Escape
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeModal();
   });
+
+  // ── REVEAL АНИМАЦИЯ ──
+  const reveals = document.querySelectorAll('.reveal');
+
+  // Сразу показываем все элементы которые уже видны на экране
+  function revealAll() {
+    reveals.forEach(el => el.classList.add('visible'));
+  }
+
+  // Если браузер не поддерживает IntersectionObserver — показать всё сразу
+  if (!('IntersectionObserver' in window)) {
+    revealAll();
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Страховка: через 2 секунды показать всё что ещё не показано
+  setTimeout(revealAll, 2000);
 
 });
