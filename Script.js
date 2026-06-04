@@ -8,7 +8,6 @@ const IG_USER = 'thetasbolat';
 
 // ── ADD TO CART ──
 function addToCart(name, price) {
-  // Check if already in cart
   const existing = cart.find(item => item.name === name);
   if (existing) {
     existing.qty += 1;
@@ -32,7 +31,6 @@ function openModal() {
   const overlay = document.getElementById('modalOverlay');
   overlay.classList.add('open');
 
-  // Render cart items
   const cartEl = document.getElementById('modalCart');
   const totalEl = document.getElementById('modalTotalText');
 
@@ -49,12 +47,9 @@ function openModal() {
     totalEl.textContent = `Итого: ${total.toLocaleString('ru')} тг.`;
   }
 
-  // Build WhatsApp message
   const message = buildOrderMessage();
   const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
   document.getElementById('waLink').href = waUrl;
-
-  // Instagram link
   document.getElementById('igLink').href = `https://instagram.com/${IG_USER}`;
 }
 
@@ -72,7 +67,6 @@ function buildOrderMessage() {
   if (cart.length === 0) {
     return 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣';
   }
-
   let msg = 'Здравствуйте! Хочу сделать заказ в TokyoDash 🍣\n\n';
   msg += '📋 Мой заказ:\n';
   cart.forEach(item => {
@@ -133,7 +127,6 @@ function prevSlide() {
   updatePromo();
 }
 
-// Auto slide every 5 sec
 setInterval(nextSlide, 5000);
 
 // ── SMOOTH SCROLL ──
@@ -142,26 +135,41 @@ function smoothScroll(selector) {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  });
-});
+// ── ALL DOM-DEPENDENT CODE RUNS AFTER PAGE LOADS ──
+document.addEventListener('DOMContentLoaded', () => {
 
-// ── SCROLL REVEAL ──
-const reveals = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach((entry, i) => {
-    if (entry.isIntersecting) {
-      setTimeout(() => entry.target.classList.add('visible'), i * 60);
-    }
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
   });
-}, { threshold: 0.08 });
-reveals.forEach(el => observer.observe(el));
 
-// ── KEYBOARD CLOSE MODAL ──
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+
+  // Fallback: if IntersectionObserver not supported, show all immediately
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(el => el.classList.add('visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target); // stop watching after reveal
+      }
+    });
+  }, { threshold: 0.08 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ── KEYBOARD CLOSE MODAL ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
 });
